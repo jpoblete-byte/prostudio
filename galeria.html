@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProStudio · Galería de Videos IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pro-navy: #0F294A;
+      --pro-navy-dark: #09192F;
+      --pro-blue: #1D4C92;
+      --pro-orange: #F27D16;
+      --text-muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(165deg, var(--pro-navy) 0%, var(--pro-navy-dark) 100%);
+      color: #FFFFFF;
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      margin-bottom: 20px;
+    }
+    .brand {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .brand span { color: var(--pro-orange); }
+    .subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-orange { background: var(--pro-orange); color: #FFFFFF; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      color: #E2E8F0;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .filter-pill {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #CBD5E1;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--pro-orange);
+      border-color: var(--pro-orange);
+      color: #FFFFFF;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: rgba(15, 41, 74, 0.72);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+    }
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      background: #050B14;
+    }
+    .video-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    .card-body {
+      padding: 13px 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .badge {
+      align-self: flex-start;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(242, 125, 22, 0.2);
+      color: #FDBA74;
+    }
+    .video-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #F8FAFC;
+      word-break: break-all;
+    }
+    .video-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .card-actions a {
+      flex: 1;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .btn-dl { background: var(--pro-orange); color: #FFFFFF; }
+    .btn-open { background: rgba(255,255,255,0.1); color: #FFFFFF; }
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand">Pro<span>Studio</span> · Galería</div>
+        <div class="subtitle">PRODALAM · REVISIÓN Y DESCARGA DE CLIPS GENERADOS CON IA</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost" id="btn-refresh">↻ Actualizar</button>
+        <a class="btn btn-orange" href="./index.html">Ir a Captura</a>
+      </div>
+    </header>
+
+    <div class="filters">
+      <button class="filter-pill active" data-filter="all">Todos</button>
+      <button class="filter-pill" data-filter="individual">Toma Individual</button>
+      <button class="filter-pill" data-filter="equipo3">Toma Equipo (3)</button>
+    </div>
+
+    <div id="gallery-content" class="empty-state">Cargando videos desde Google Drive...</div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyZdY0JjKlCLE7aeK3mruERTgdDW3NyZS_yKlyMPcRDmDNC3NOPDNCXUPI0iX3k83vM-A/exec';
+    const contentEl = document.getElementById('gallery-content');
+    let allVideos = [];
+    let currentFilter = 'all';
+
+    function formatDate(iso) {
+      try {
+        const d = new Date(iso);
+        return d.toLocaleDateString('es-CL', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      } catch (e) { return ''; }
+    }
+
+    function getCategory(name) {
+      if (name.includes('equipo3')) return { key: 'equipo3', label: 'Equipo (3)' };
+      if (name.includes('individual')) return { key: 'individual', label: 'Individual' };
+      return { key: 'otro', label: 'Clip IA' };
+    }
+
+    function renderVideos() {
+      const filtered = allVideos.filter(v => currentFilter === 'all' || v.name.includes(currentFilter));
+      if (!filtered.length) {
+        contentEl.className = 'empty-state';
+        contentEl.textContent = 'Aún no hay videos en esta categoría.';
+        return;
+      }
+      contentEl.className = 'grid';
+      contentEl.innerHTML = filtered.map(v => {
+        const cat = getCategory(v.name);
+        return `
+          <article class="card">
+            <div class="video-frame">
+              <iframe src="${v.previewUrl}" allow="autoplay" loading="lazy"></iframe>
+            </div>
+            <div class="card-body">
+              <span class="badge">${cat.label}</span>
+              <div class="video-title">${v.name}</div>
+              <div class="video-meta">${formatDate(v.created)} · ${v.sizeMB} MB</div>
+              <div class="card-actions">
+                <a class="btn-dl" href="${v.downloadUrl}" target="_blank" rel="noopener">Descargar MP4</a>
+                <a class="btn-open" href="${v.previewUrl}" target="_blank" rel="noopener">Abrir</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function loadVideos() {
+      contentEl.className = 'empty-state';
+      contentEl.textContent = 'Cargando videos desde Google Drive...';
+      try {
+        const res = await fetch(SCRIPT_URL + '?action=listVideos');
+        const data = await res.json();
+        allVideos = (data && data.videos) ? data.videos : [];
+        renderVideos();
+      } catch (err) {
+        contentEl.textContent = 'No se pudo conectar con Google Drive. Revisa la implementación de Apps Script.';
+      }
+    }
+
+    document.querySelectorAll('.filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderVideos();
+      });
+    });
+
+    document.getElementById('btn-refresh').addEventListener('click', loadVideos);
+    loadVideos();
+  </script>
+</body>
+</html>
