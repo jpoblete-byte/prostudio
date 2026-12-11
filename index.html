@@ -1551,7 +1551,7 @@
 
     <div class="preview-actions">
       <button class="btn-action btn-secondary" id="btn-video-restart">Repetir tomas</button>
-      <button class="btn-action btn-primary" id="btn-video-confirm-send">Siguiente</button>
+      <button class="btn-action btn-primary" id="btn-video-confirm-send">Enviar</button>
     </div>
   </div>
 
@@ -1833,7 +1833,7 @@
       videoDriveBadge.textContent = 'Pendiente de envío';
       videoDriveBadge.classList.remove('sent');
       btnVideoConfirmSend.disabled = false;
-      btnVideoConfirmSend.textContent = 'Siguiente';
+      btnVideoConfirmSend.textContent = 'Enviar';
       btnVideoConfirmSend.className = 'btn-action btn-primary';
       updateCaptureUI();
     }
@@ -2110,7 +2110,7 @@
           document.getElementById(`video-img-${i}`).src = sessionCaptures[i].dataUrl;
         }
         document.getElementById('video-batch-info').innerHTML =
-          `Verifica ambas tomas. Si están bien, presiona <strong>Siguiente</strong>; si no, puedes repetirlas sin subir nada.`;
+          `Verifica ambas tomas. Si están bien, presiona <strong>Enviar</strong>; si no, puedes repetirlas sin subir nada.`;
         videoReviewModal.classList.add('open');
       }
     }
@@ -2143,6 +2143,7 @@
 
       uploadRingCircle.classList.remove('done');
       uploadDoneActions.classList.remove('open');
+      uploadSourceMode = 'photo';
       uploadModalTitle.textContent = 'Cargando imágenes...';
       uploadModalSub.textContent = 'Subiendo foto 1 de 2 a Google Drive...';
       setUploadProgress(15);
@@ -2169,23 +2170,35 @@
       } else {
         uploadBackdrop.classList.remove('open');
         btnVideoConfirmSend.disabled = false;
-        btnVideoConfirmSend.textContent = 'Siguiente';
+        btnVideoConfirmSend.textContent = 'Enviar';
         showToast('Error de red al subir · Intenta nuevamente');
       }
     });
 
+    let uploadSourceMode = 'photo'; // 'photo' o 'voice'
+
     document.getElementById('btn-after-upload-repeat').addEventListener('click', () => {
       uploadBackdrop.classList.remove('open');
-      videoReviewModal.classList.remove('open');
-      resetSessionState();
-      showToast('Listo para repetir la toma');
+      if (uploadSourceMode === 'voice') {
+        resetVoiceUI();
+        showToast('Listo para grabar nuevamente');
+      } else {
+        videoReviewModal.classList.remove('open');
+        resetSessionState();
+        showToast('Listo para repetir la toma');
+      }
     });
 
     document.getElementById('btn-after-upload-menu').addEventListener('click', () => {
       uploadBackdrop.classList.remove('open');
-      videoReviewModal.classList.remove('open');
-      resetSessionState();
-      campaignScreen.classList.remove('hidden');
+      if (uploadSourceMode === 'voice') {
+        resetVoiceUI();
+        voiceScreen.classList.remove('open');
+      } else {
+        videoReviewModal.classList.remove('open');
+        resetSessionState();
+        campaignScreen.classList.remove('hidden');
+      }
     });
 
     // ================= CARGA Y ZOOM DE GUIÓN DESDE GOOGLE DOCS =================
@@ -2448,7 +2461,7 @@
       voicePlaybackBox.classList.add('open');
       voiceStatusPill.textContent = 'Audio WAV listo';
       voiceStatusPill.className = 'voice-status-pill ready';
-      voiceHint.textContent = 'Escucha tu grabación o guárdala en Google Drive.';
+      voiceHint.textContent = 'Escucha tu grabación y presiona Enviar para subirla.';
     }
 
     btnVoiceRecord.addEventListener('click', () => {
@@ -2471,11 +2484,21 @@
 
     document.getElementById('btn-voice-upload').addEventListener('click', async () => {
       if (!voiceBlob) return;
+      const btnVoiceUpload = document.getElementById('btn-voice-upload');
+      btnVoiceUpload.disabled = true;
+
       const stamp = buildTimestamp();
       const filename = `prodalam_${stamp}_voz-off.wav`;
 
+      uploadSourceMode = 'voice';
+      uploadRingCircle.classList.remove('done');
+      uploadDoneActions.classList.remove('open');
+      uploadModalTitle.textContent = 'Cargando audio...';
+      uploadModalSub.textContent = 'Subiendo tu grabación WAV a Google Drive...';
+      setUploadProgress(25);
+      uploadBackdrop.classList.add('open');
+
       voiceDriveBadge.textContent = 'Subiendo WAV...';
-      showToast('Guardando y subiendo WAV a Drive...');
 
       const a = document.createElement('a');
       a.href = voiceObjectUrl;
@@ -2486,11 +2509,33 @@
 
       try {
         const dataUrl = await blobToDataUrl(voiceBlob);
+        setUploadProgress(65);
         const ok = await sendPhotoToDrive(dataUrl, filename, {
           campaign: 'voz-off',
           mimeType: 'audio/wav',
           durationSeconds: voiceElapsedSec
         });
+        btnVoiceUpload.disabled = false;
+        if (ok) {
+          setUploadProgress(100);
+          uploadRingCircle.classList.add('done');
+          uploadModalTitle.textContent = '¡Carga completada!';
+          uploadModalSub.textContent = 'Tu audio WAV se guardó correctamente en Drive. ¿Qué deseas hacer ahora?';
+          uploadDoneActions.classList.add('open');
+          voiceDriveBadge.textContent = 'Guardado en Drive ✓';
+          voiceDriveBadge.classList.add('sent');
+        } else {
+          uploadBackdrop.classList.remove('open');
+          voiceDriveBadge.textContent = 'Error de red';
+          showToast('Descargado localmente · Error al subir a Drive');
+        }
+      } catch (err) {
+        btnVoiceUpload.disabled = false;
+        uploadBackdrop.classList.remove('open');
+        voiceDriveBadge.textContent = 'Error al leer audio';
+        showToast('Error al procesar el audio');
+      }
+    });
         if (ok) {
           voiceDriveBadge.textContent = 'Guardado en Drive ✓';
           voiceDriveBadge.classList.add('sent');
