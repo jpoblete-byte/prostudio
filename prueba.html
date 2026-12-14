@@ -1311,11 +1311,11 @@
     display: block;
   }
 
-  /* 2. Óvalo único inteligente */
+  /* 2. Óvalo único inteligente ligeramente desplazado a la izquierda para dar aire a la barra derecha */
   #bio-oval {
     position: absolute;
-    top: 41%;
-    left: 50%;
+    top: 44%;
+    left: 46%;
     transform: translate(-50%, -50%);
     width: 50%;
     aspect-ratio: 3 / 4;
@@ -1326,7 +1326,7 @@
   }
   #bio-oval.step-far {
     width: 32%;
-    top: 40%;
+    top: 43%;
   }
   #bio-oval.state-warn {
     border-color: #F59E0B;
@@ -1338,95 +1338,110 @@
     box-shadow: 0 0 0 9999px rgba(5, 11, 20, 0.22), 0 0 28px rgba(16, 185, 129, 0.7);
   }
 
-  /* 3. Panel inferior limpio con instrucción única + barra continua Cerca <-> Lejos */
-  #bio-hud-panel {
+  /* 3. Mensaje superior compacto debajo de las píldoras de paso */
+  #bio-top-msg {
     position: absolute;
-    bottom: 108px;
+    top: 96px;
     left: 50%;
     transform: translateX(-50%);
-    width: 88%;
-    max-width: 340px;
+    max-width: 86%;
     background: rgba(9, 25, 47, 0.92);
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(8px);
     border: 1.5px solid rgba(239, 68, 68, 0.75);
-    border-radius: 16px;
-    padding: 10px 14px 12px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-    transition: border-color 0.25s ease, background 0.25s ease;
-  }
-  #bio-hud-panel.state-warn {
-    border-color: #F59E0B;
-  }
-  #bio-hud-panel.state-ok {
-    border-color: #10B981;
-    background: rgba(6, 78, 59, 0.92);
-  }
-
-  #bio-msg {
-    text-align: center;
-    font-size: 13px;
+    border-radius: 999px;
+    padding: 7px 16px;
+    font-size: 12.5px;
     font-weight: 700;
     color: #FFFFFF;
-    margin-bottom: 8px;
-    line-height: 1.25;
+    text-align: center;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
   }
-  #bio-hud-panel.state-warn #bio-msg { color: #FDE68A; }
-  #bio-hud-panel.state-ok #bio-msg { color: #ECFDF5; }
+  #bio-top-msg.state-warn {
+    border-color: #F59E0B;
+    color: #FDE68A;
+  }
+  #bio-top-msg.state-ok {
+    border-color: #10B981;
+    background: rgba(6, 78, 59, 0.92);
+    color: #ECFDF5;
+  }
 
-  .bio-bar-labels {
+  /* 4. Franja vertical lateral derecha (Arriba = Cerca | Abajo = Lejos) */
+  #bio-side-dock {
+    position: absolute;
+    right: 12px;
+    top: 45%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 230px;
+    background: rgba(9, 25, 47, 0.88);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    border-radius: 22px;
+    padding: 10px 6px;
     display: flex;
+    flex-direction: column;
+    align-items: center;
     justify-content: space-between;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
-    color: #94A3B8;
-    margin-bottom: 5px;
-    text-transform: uppercase;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
   }
-  .bio-bar-labels span.active-goal {
+  .bio-v-lbl {
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    color: #94A3B8;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .bio-v-lbl.active-goal {
     color: #34D399;
   }
 
-  .bio-track {
+  .bio-v-track {
     position: relative;
-    height: 12px;
+    width: 10px;
+    flex: 1;
+    margin: 8px 0;
     background: rgba(255, 255, 255, 0.14);
     border-radius: 999px;
   }
-  #bio-zone {
+  #bio-v-zone {
     position: absolute;
-    top: 0;
-    height: 100%;
+    left: 0;
+    width: 100%;
     border-radius: 999px;
     background: rgba(16, 185, 129, 0.38);
     border: 1.5px solid #10B981;
-    transition: left 0.35s ease, width 0.35s ease;
-    /* Meta Toma 1: Cerca (izquierda) */
-    left: 6%;
-    width: 30%;
+    transition: top 0.35s ease, height 0.35s ease;
+    /* Meta Toma 1: Cerca (parte superior de la franja) */
+    top: 6%;
+    height: 30%;
   }
-  #bio-zone.step-far {
-    /* Meta Toma 2: Lejos (derecha) */
-    left: 64%;
-    width: 30%;
+  #bio-v-zone.step-far {
+    /* Meta Toma 2: Lejos (parte inferior de la franja) */
+    top: 64%;
+    height: 30%;
   }
 
-  #bio-cursor {
+  #bio-v-cursor {
     position: absolute;
-    top: 50%;
     left: 50%;
+    top: 50%;
     transform: translate(-50%, -50%);
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     background: #EF4444;
     border: 2.5px solid #FFFFFF;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
-    transition: left 0.1s ease-out, background 0.2s ease, opacity 0.2s ease;
+    transition: top 0.1s ease-out, background 0.2s ease, opacity 0.2s ease;
   }
-  #bio-cursor.warn { background: #F59E0B; }
-  #bio-cursor.ok { background: #10B981; }
-  #bio-cursor.hidden { opacity: 0.2; }
+  #bio-v-cursor.warn { background: #F59E0B; }
+  #bio-v-cursor.ok { background: #10B981; }
+  #bio-v-cursor.hidden { opacity: 0.2; }
 
   #btn-shutter.bio-locked {
     opacity: 0.3 !important;
@@ -1550,16 +1565,14 @@
 
       <div id="bio-stage-overlay" aria-hidden="true">
         <div id="bio-oval"></div>
-        <div id="bio-hud-panel">
-          <div id="bio-msg">Ubica tu rostro dentro del óvalo</div>
-          <div class="bio-bar-labels">
-            <span id="bio-lbl-near" class="active-goal">◄ Cerca (Toma 1)</span>
-            <span id="bio-lbl-far">Lejos (Toma 2) ►</span>
+        <div id="bio-top-msg">Ubica tu rostro dentro del óvalo</div>
+        <div id="bio-side-dock">
+          <span id="bio-lbl-near" class="bio-v-lbl active-goal">CERCA<br>1/2</span>
+          <div class="bio-v-track">
+            <div id="bio-v-zone"></div>
+            <div id="bio-v-cursor" class="hidden"></div>
           </div>
-          <div class="bio-track">
-            <div id="bio-zone"></div>
-            <div id="bio-cursor" class="hidden"></div>
-          </div>
+          <span id="bio-lbl-far" class="bio-v-lbl">LEJOS<br>2/2</span>
         </div>
       </div>
 
@@ -2759,10 +2772,9 @@
 (function() {
   const videoEl = document.getElementById('camera-feed');
   const ovalEl = document.getElementById('bio-oval');
-  const panelEl = document.getElementById('bio-hud-panel');
-  const msgEl = document.getElementById('bio-msg');
-  const zoneEl = document.getElementById('bio-zone');
-  const cursorEl = document.getElementById('bio-cursor');
+  const msgEl = document.getElementById('bio-top-msg');
+  const zoneEl = document.getElementById('bio-v-zone');
+  const cursorEl = document.getElementById('bio-v-cursor');
   const lblNear = document.getElementById('bio-lbl-near');
   const lblFar = document.getElementById('bio-lbl-far');
   const shutterBtn = document.getElementById('btn-shutter');
@@ -2815,17 +2827,17 @@
     lblFar.classList.toggle('active-goal', far);
 
     ovalEl.classList.remove('state-warn', 'state-ok');
-    panelEl.classList.remove('state-warn', 'state-ok');
+    msgEl.classList.remove('state-warn', 'state-ok');
     cursorEl.classList.remove('hidden', 'warn', 'ok');
 
     if (state === 'ok') {
       ovalEl.classList.add('state-ok');
-      panelEl.classList.add('state-ok');
+      msgEl.classList.add('state-ok');
       cursorEl.classList.add('ok');
       setLocked(false);
     } else if (state === 'warn') {
       ovalEl.classList.add('state-warn');
-      panelEl.classList.add('state-warn');
+      msgEl.classList.add('state-warn');
       cursorEl.classList.add('warn');
       setLocked(true);
     } else {
@@ -2837,10 +2849,10 @@
     if (faceWidth === null) {
       cursorEl.classList.add('hidden');
     } else {
-      // Mapeo continuo: rostro grande (0.38 = cerca) -> 8% izq | rostro chico (0.10 = lejos) -> 92% der
+      // Mapeo vertical continuo: rostro grande (0.38 = cerca) -> 8% arriba | rostro chico (0.10 = lejos) -> 92% abajo
       const clamped = Math.max(0.09, Math.min(0.40, faceWidth));
       const pct = ((0.40 - clamped) / (0.40 - 0.09)) * 84 + 8;
-      cursorEl.style.left = pct.toFixed(1) + '%';
+      cursorEl.style.top = pct.toFixed(1) + '%';
     }
   }
 
@@ -2889,20 +2901,19 @@
       const cx = b.xCenter;
       const cy = b.yCenter;
 
-      // Rangos calibrados para coincidir con la zona verde de la barra en Toma 1 y Toma 2
       const minW = far ? 0.11 : 0.25;
       const maxW = far ? 0.20 : 0.37;
-      const targetCy = far ? 0.40 : 0.41;
+      const targetCy = far ? 0.43 : 0.44;
 
       if (w < minW) {
-        updateUI('warn', far ? 'Muy lejos · Acércate un paso ◄' : 'Muy lejos · Acércate más ◄', w);
+        updateUI('warn', far ? 'Muy lejos · Acércate un paso ▲' : 'Muy lejos · Acércate más ▲', w);
         return;
       }
       if (w > maxW) {
-        updateUI('warn', far ? 'Retrocede hasta la zona verde ►' : 'Muy cerca · Aléjate un poco ►', w);
+        updateUI('warn', far ? 'Retrocede hasta la zona verde ▼' : 'Muy cerca · Aléjate un poco ▼', w);
         return;
       }
-      if (Math.abs(cx - 0.5) > 0.11) {
+      if (Math.abs(cx - 0.46) > 0.12) {
         updateUI('warn', 'Centra tu rostro dentro del óvalo', w);
         return;
       }
