@@ -3056,34 +3056,108 @@
 </script>
 
 
+<style>
+  #bio-quick-cards {
+    display: none;
+    flex-direction: column;
+    gap: 9px;
+    margin: 12px 0 16px;
+  }
+  body.bio-guide-compact #bio-quick-cards {
+    display: flex;
+  }
+  /* Ocultar los 2 recuadros largos de texto y la tarjeta superior duplicada solo en Toma Individual */
+  body.bio-guide-compact #guide-popup-backdrop .role-box,
+  body.bio-guide-compact #guide-popup-backdrop [class*="lens"],
+  body.bio-guide-compact #guide-popup-backdrop [class*="tip-banner"] {
+    display: none !important;
+  }
+  .bq-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: left;
+  }
+  .bq-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(249, 115, 22, 0.18);
+    border: 1px solid rgba(249, 115, 22, 0.55);
+    color: #F97316;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .bq-text {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.25;
+  }
+</style>
 <script>
 (function() {
-  function updateQuickGuideForIndividual() {
+  function renderCompactQuickGuide() {
     const modeTag = document.getElementById('guide-popup-mode-tag');
-    const photoText = document.getElementById('role-photographer-text');
-    const subjectText = document.getElementById('role-subject-text');
-    if (!modeTag || !photoText) return;
+    const closeBtn = document.getElementById('btn-close-guide-popup');
+    if (!modeTag || !closeBtn) return;
 
     const isInd = modeTag.textContent.toLowerCase().includes('individual');
+    document.body.classList.toggle('bio-guide-compact', isInd);
+
     if (!isInd) return;
 
-    photoText.innerHTML =
-      '<strong>3 puntos clave antes de disparar:</strong><br>' +
-      '1. <strong>Limpia el lente</strong> de tu cámara.<br>' +
-      '2. <strong>Sonríe y mira a la cámara</strong> (busca buena luz de frente).<br>' +
-      '3. <strong>Puedes cambiar de pose, sin cambiarte de lugar</strong> entre la toma 1 y la 2.';
+    // Ocultar también el recuadro superior del lente si existe como hermano previo a las cajas de rol
+    const popupCard = closeBtn.parentElement;
+    if (popupCard) {
+      Array.from(popupCard.children).forEach(el => {
+        if (el.id !== 'guide-popup-mode-tag' &&
+            el.id !== 'guide-popup-title' &&
+            el.id !== 'bio-quick-cards' &&
+            el.id !== 'btn-close-guide-popup') {
+          el.style.display = 'none';
+        }
+      });
+    }
 
-    if (subjectText) {
-      subjectText.innerHTML =
-        'Mantente en tu punto: solo <strong>sonríe, mira al lente</strong> y cambia de actitud o pose para la segunda foto mientras el fotógrafo retrocede siguiendo la barra verde.';
+    let container = document.getElementById('bio-quick-cards');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'bio-quick-cards';
+      container.innerHTML = `
+        <div class="bq-item">
+          <div class="bq-icon">✨</div>
+          <div class="bq-text">Limpia tu lente</div>
+        </div>
+        <div class="bq-item">
+          <div class="bq-icon">🚶</div>
+          <div class="bq-text">Solo el fotógrafo cambia de posición</div>
+        </div>
+        <div class="bq-item">
+          <div class="bq-icon">☀️</div>
+          <div class="bq-text">Buena iluminación</div>
+        </div>
+        <div class="bq-item">
+          <div class="bq-icon">😄</div>
+          <div class="bq-text">Sonreír</div>
+        </div>
+      `;
+      closeBtn.parentElement.insertBefore(container, closeBtn);
     }
   }
 
   window.addEventListener('load', () => {
-    updateQuickGuideForIndividual();
+    renderCompactQuickGuide();
     const modeTag = document.getElementById('guide-popup-mode-tag');
     if (modeTag) {
-      new MutationObserver(updateQuickGuideForIndividual)
+      new MutationObserver(renderCompactQuickGuide)
         .observe(modeTag, { childList: true, subtree: true, characterData: true });
     }
   });
