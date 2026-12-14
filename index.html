@@ -1292,6 +1292,219 @@
     .upload-done-actions.open { display: flex; }
 
   </style>
+
+<style>
+  body.bio-ind-active #overlay-layer,
+  body.bio-ind-active #video-step-instruction {
+    display: none !important;
+  }
+
+  #bio-stage-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+    display: none;
+  }
+  body.bio-ind-active #bio-stage-overlay {
+    display: block;
+  }
+
+  #bio-oval {
+    position: absolute;
+    top: 47%;
+    left: 46%;
+    transform: translate(-50%, -50%);
+    width: 50%;
+    aspect-ratio: 3 / 4;
+    border-radius: 50%;
+    border: 3.5px dashed #EF4444;
+    box-shadow: 0 0 0 9999px rgba(5, 11, 20, 0.36), 0 0 22px rgba(239, 68, 68, 0.45);
+    transition: width 0.35s ease, top 0.35s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  #bio-oval.step-far {
+    width: 28%;
+    top: 46%;
+  }
+  #bio-oval.state-warn {
+    border-color: #F59E0B;
+    box-shadow: 0 0 0 9999px rgba(5, 11, 20, 0.32), 0 0 22px rgba(245, 158, 11, 0.45);
+  }
+  #bio-oval.state-ok {
+    border-style: solid;
+    border-color: #10B981;
+    box-shadow: 0 0 0 9999px rgba(5, 11, 20, 0.22), 0 0 28px rgba(16, 185, 129, 0.7);
+  }
+
+  #bio-top-msg {
+    position: absolute;
+    top: 132px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 86%;
+    background: rgba(9, 25, 47, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(239, 68, 68, 0.75);
+    border-radius: 999px;
+    padding: 7px 16px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #FFFFFF;
+    text-align: center;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+  }
+  #bio-top-msg.state-warn {
+    border-color: #F59E0B;
+    color: #FDE68A;
+  }
+  #bio-top-msg.state-ok {
+    border-color: #10B981;
+    background: rgba(6, 78, 59, 0.92);
+    color: #ECFDF5;
+  }
+
+  /* Franja vertical lateral derecha (Arriba = Cerca | Abajo = Lejos) */
+  #bio-side-dock {
+    position: absolute;
+    right: 12px;
+    top: 45%;
+    transform: translateY(-50%);
+    width: 46px;
+    height: 240px;
+    background: rgba(9, 25, 47, 0.88);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    border-radius: 23px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  }
+  .bio-v-lbl {
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    color: #94A3B8;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .bio-v-lbl.active-goal {
+    color: #34D399;
+  }
+
+  .bio-v-track {
+    position: relative;
+    width: 10px;
+    flex: 1;
+    margin: 8px 0;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+  }
+  #bio-v-zone {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.38);
+    border: 1.5px solid #10B981;
+    transition: top 0.35s ease, height 0.35s ease;
+    /* Meta Toma 1: Cerca (parte superior) */
+    top: 6%;
+    height: 28%;
+  }
+  #bio-v-zone.step-far {
+    /* Meta Toma 2: Lejos (parte inferior) */
+    top: 66%;
+    height: 28%;
+  }
+
+  #bio-v-cursor {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #EF4444;
+    border: 2.5px solid #FFFFFF;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+    transition: top 0.12s ease-out, background 0.2s ease, opacity 0.2s ease;
+  }
+  #bio-v-cursor.warn { background: #F59E0B; }
+  #bio-v-cursor.ok { background: #10B981; }
+  #bio-v-cursor.hidden { opacity: 0.25; }
+
+  #btn-shutter.bio-locked {
+    opacity: 0.3 !important;
+    filter: grayscale(0.85);
+    pointer-events: none !important;
+  }
+</style>
+
+
+<style>
+  /* Indicador visual de continuidad de texto en Voz en Off (.script-text-box) */
+  .script-text-box {
+    position: relative !important;
+    padding-bottom: 28px !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(249, 115, 22, 0.85) rgba(255, 255, 255, 0.12);
+  }
+  .script-text-box::-webkit-scrollbar {
+    width: 5px;
+    display: block !important;
+  }
+  .script-text-box::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+  }
+  .script-text-box::-webkit-scrollbar-thumb {
+    background: rgba(249, 115, 22, 0.85);
+    border-radius: 999px;
+  }
+
+  /* Máscara de degradado inferior cuando hay más texto debajo */
+  .script-text-box.has-more {
+    -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
+  }
+
+  /* Píldora flotante "Desliza para leer más" */
+  #voice-scroll-hint {
+    position: sticky;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    width: fit-content;
+    margin: 8px auto 0;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: rgba(249, 115, 22, 0.92);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    animation: voiceHintBounce 1.6s infinite ease-in-out;
+    z-index: 5;
+  }
+  #voice-scroll-hint.visible {
+    display: block;
+  }
+  @keyframes voiceHintBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(3px); }
+  }
+</style>
+
 </head>
 <body>
 
@@ -1345,7 +1558,7 @@
         <div class="campaign-info">
           <span class="campaign-tag">Video IA · 2 Fotos</span>
           <div class="campaign-name">Toma Individual</div>
-          <div class="campaign-desc">1 persona: toma 1 en primer plano (pecho arriba) y toma 2 retrocediendo 4-5 pasos.</div>
+          <div class="campaign-desc">1 persona · Foto 1 cerca (pecho arriba) y Foto 2 alejándose.</div>
         </div>
       </button>
 
@@ -1367,7 +1580,7 @@
         <div class="campaign-info">
           <span class="campaign-tag">Video IA Grupal · 2 Fotos</span>
           <div class="campaign-name">Toma Equipo (3)</div>
-          <div class="campaign-desc">Zonal adelante al centro y 2 atrás a los costados: primer plano y toma lejana.</div>
+          <div class="campaign-desc">3 personas · Zonal al centro adelante y 2 atrás a los costados.</div>
         </div>
       </button>
 
@@ -1404,6 +1617,20 @@
       <video id="camera-feed" autoplay playsinline muted></video>
       <canvas id="sim-canvas"></canvas>
       <div id="overlay-layer"></div>
+
+      <div id="bio-stage-overlay" aria-hidden="true">
+        <div id="bio-oval"></div>
+        <div id="bio-top-msg">Ubica tu rostro dentro del óvalo</div>
+        <div id="bio-side-dock">
+          <span id="bio-lbl-near" class="bio-v-lbl active-goal">CERCA<br>1/2</span>
+          <div class="bio-v-track">
+            <div id="bio-v-zone"></div>
+            <div id="bio-v-cursor" class="hidden"></div>
+          </div>
+          <span id="bio-lbl-far" class="bio-v-lbl">LEJOS<br>2/2</span>
+        </div>
+      </div>
+
 
       <div class="top-hud">
         <button class="btn-back-pill" id="btn-back-campaigns" aria-label="Volver al menú principal">
@@ -1622,7 +1849,7 @@
   <!-- ================= MODAL CARRUSEL EJEMPLOS DE BUENA TOMA ================= -->
   <div id="ref-carousel-modal" role="dialog" aria-modal="true" aria-label="Ejemplos de buena toma">
     <div class="ref-header">
-      <span class="ref-title">Referencia · Buena Toma</span>
+      <span class="ref-title">Referencia de escena</span>
       <button type="button" class="ref-close-btn" id="btn-close-refs">Cerrar ✕</button>
     </div>
 
@@ -2594,5 +2821,346 @@
     }, { passive: true });
 
   </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js" crossorigin="anonymous"></script>
+<script>
+(function() {
+  const videoEl = document.getElementById('camera-feed');
+  const ovalEl = document.getElementById('bio-oval');
+  const msgEl = document.getElementById('bio-top-msg');
+  const zoneEl = document.getElementById('bio-v-zone');
+  const cursorEl = document.getElementById('bio-v-cursor');
+  const lblNear = document.getElementById('bio-lbl-near');
+  const lblFar = document.getElementById('bio-lbl-far');
+  const shutterBtn = document.getElementById('btn-shutter');
+
+  if (!videoEl || !ovalEl || !shutterBtn) return;
+
+  let isIndividual = false;
+  let detector = null;
+  let ready = false;
+  let busy = false;
+  let smoothW = null;
+
+  const origStart = window.startCaptureMode;
+  if (typeof origStart === 'function') {
+    window.startCaptureMode = function(mode) {
+      isIndividual = (mode === 'individual');
+      smoothW = null;
+      syncVisibility();
+      return origStart.apply(this, arguments);
+    };
+  }
+
+  const modeTag = document.getElementById('guide-popup-mode-tag');
+  if (modeTag) {
+    new MutationObserver(() => {
+      isIndividual = modeTag.textContent.toLowerCase().includes('individual');
+      syncVisibility();
+    }).observe(modeTag, { childList: true, subtree: true, characterData: true });
+  }
+
+  function isStep2() {
+    const p1 = document.getElementById('video-pill-1');
+    const lbl = document.getElementById('shutter-inner-label');
+    return (p1 && p1.classList.contains('current')) || (lbl && lbl.textContent.trim().startsWith('2'));
+  }
+
+  function setLocked(locked) {
+    if (!isIndividual) {
+      shutterBtn.disabled = false;
+      shutterBtn.classList.remove('bio-locked');
+      return;
+    }
+    shutterBtn.disabled = locked;
+    shutterBtn.classList.toggle('bio-locked', locked);
+  }
+
+  function updateUI(state, text, faceWidth) {
+    const far = isStep2();
+    ovalEl.classList.toggle('step-far', far);
+    zoneEl.classList.toggle('step-far', far);
+    lblNear.classList.toggle('active-goal', !far);
+    lblFar.classList.toggle('active-goal', far);
+
+    ovalEl.classList.remove('state-warn', 'state-ok');
+    msgEl.classList.remove('state-warn', 'state-ok');
+    cursorEl.classList.remove('hidden', 'warn', 'ok');
+
+    if (state === 'ok') {
+      ovalEl.classList.add('state-ok');
+      msgEl.classList.add('state-ok');
+      cursorEl.classList.add('ok');
+      setLocked(false);
+    } else if (state === 'warn') {
+      ovalEl.classList.add('state-warn');
+      msgEl.classList.add('state-warn');
+      cursorEl.classList.add('warn');
+      setLocked(true);
+    } else {
+      setLocked(true);
+    }
+
+    msgEl.textContent = text;
+
+    if (faceWidth === null) {
+      cursorEl.classList.add('hidden');
+      // Si pierde el rostro en paso 2 por alejarse demasiado, llevar el indicador al fondo
+      cursorEl.style.top = far ? '94%' : '50%';
+    } else {
+      // Suavizado exponencial para evitar saltos del punto
+      smoothW = (smoothW === null) ? faceWidth : (smoothW * 0.65 + faceWidth * 0.35);
+      // Escala calibrada: w >= 0.34 (arriba 8%) hasta w <= 0.08 (abajo 92%)
+      const clamped = Math.max(0.08, Math.min(0.34, smoothW));
+      const pct = ((0.34 - clamped) / (0.34 - 0.08)) * 84 + 8;
+      cursorEl.style.top = pct.toFixed(1) + '%';
+    }
+  }
+
+  function syncVisibility() {
+    const appEl = document.getElementById('app');
+    const visible = isIndividual && appEl && getComputedStyle(appEl).display !== 'none';
+    document.body.classList.toggle('bio-ind-active', visible);
+    if (!visible) {
+      setLocked(false);
+    } else {
+      setLocked(true);
+    }
+  }
+
+  shutterBtn.addEventListener('click', (e) => {
+    if (isIndividual && shutterBtn.classList.contains('bio-locked')) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+    }
+  }, true);
+
+  function initDetector() {
+    if (typeof FaceDetection === 'undefined') return;
+    detector = new FaceDetection({
+      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`
+    });
+    // Modelo FULL: detecta rostros tanto a corta distancia (selfie) como a 4-5 metros de distancia
+    detector.setOptions({ model: 'full', minDetectionConfidence: 0.45 });
+    detector.onResults((res) => {
+      busy = false;
+      if (!isIndividual) return;
+
+      const far = isStep2();
+      const dets = (res && res.detections) ? res.detections : [];
+
+      if (dets.length === 0) {
+        updateUI('error', far ? 'Aléjate o centra tu rostro en el óvalo' : 'Ubica tu rostro dentro del óvalo', null);
+        return;
+      }
+      if (dets.length > 1) {
+        updateUI('warn', 'Solo 1 persona en Toma Individual', dets[0].boundingBox.width);
+        return;
+      }
+
+      const b = dets[0].boundingBox;
+      const w = b.width;
+      const cx = b.xCenter;
+      const cy = b.yCenter;
+
+      // Toma 1 (Cerca): ancho entre 0.23 y 0.36
+      // Toma 2 (Lejos): ancho entre 0.09 y 0.17 (coincide con la zona verde inferior 66%-94%)
+      const minW = far ? 0.09 : 0.23;
+      const maxW = far ? 0.17 : 0.36;
+      const targetCy = far ? 0.42 : 0.44;
+
+      if (w < minW) {
+        updateUI('warn', far ? 'Muy lejos · Acércate un paso ▲' : 'Muy lejos · Acércate más ▲', w);
+        return;
+      }
+      if (w > maxW) {
+        updateUI('warn', far ? 'Retrocede hasta la zona verde ▼' : 'Muy cerca · Aléjate un poco ▼', w);
+        return;
+      }
+      if (Math.abs(cx - 0.46) > 0.13) {
+        updateUI('warn', 'Centra tu rostro dentro del óvalo', w);
+        return;
+      }
+      if (Math.abs(cy - targetCy) > 0.15) {
+        updateUI('warn', cy < targetCy ? 'Baja un poco la cámara' : 'Sube un poco la cámara', w);
+        return;
+      }
+
+      updateUI('ok', far ? '¡Distancia lejana perfecta! Dispara 2/2' : '¡Distancia perfecta! Dispara 1/2', w);
+    });
+    ready = true;
+  }
+
+  async function loop() {
+    syncVisibility();
+    if (ready && isIndividual && videoEl.readyState >= 2 && !videoEl.paused && !busy) {
+      busy = true;
+      try { await detector.send({ image: videoEl }); } catch (_) { busy = false; }
+    }
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('load', () => {
+    initDetector();
+    requestAnimationFrame(loop);
+  });
+})();
+</script>
+
+
+<script>
+(function() {
+  function setupVoiceScrollHint() {
+    const box = document.querySelector('.script-text-box');
+    if (!box) return;
+
+    let hint = document.getElementById('voice-scroll-hint');
+    if (!hint) {
+      hint = document.createElement('div');
+      hint.id = 'voice-scroll-hint';
+      hint.textContent = '↓ Desliza para leer más';
+      box.appendChild(hint);
+    }
+
+    function checkOverflow() {
+      const remaining = box.scrollHeight - box.clientHeight - box.scrollTop;
+      const hasMore = box.scrollHeight > (box.clientHeight + 14) && remaining > 16;
+      box.classList.toggle('has-more', hasMore);
+      hint.classList.toggle('visible', hasMore);
+    }
+
+    box.addEventListener('scroll', checkOverflow, { passive: true });
+    window.addEventListener('resize', checkOverflow);
+
+    // Detectar cambios de guion o apertura de pantalla Voz en Off
+    new MutationObserver(() => {
+      if (!document.getElementById('voice-scroll-hint')) {
+        box.appendChild(hint);
+      }
+      requestAnimationFrame(checkOverflow);
+    }).observe(box, { childList: true, subtree: true, characterData: true });
+
+    const voiceScreen = document.getElementById('voice-screen');
+    if (voiceScreen) {
+      new MutationObserver(() => {
+        box.scrollTop = 0;
+        setTimeout(checkOverflow, 60);
+      }).observe(voiceScreen, { attributes: true, attributeFilter: ['class', 'style'] });
+    }
+
+    setTimeout(checkOverflow, 150);
+  }
+
+  window.addEventListener('load', setupVoiceScrollHint);
+})();
+</script>
+
+
+<style>
+  #bio-quick-cards {
+    display: none;
+    flex-direction: column;
+    gap: 9px;
+    margin: 12px 0 16px;
+  }
+  body.bio-guide-compact #bio-quick-cards {
+    display: flex;
+  }
+  /* Ocultar los 2 recuadros largos de texto y la tarjeta superior duplicada solo en Toma Individual */
+  body.bio-guide-compact #guide-popup-backdrop .role-box,
+  body.bio-guide-compact #guide-popup-backdrop [class*="lens"],
+  body.bio-guide-compact #guide-popup-backdrop [class*="tip-banner"] {
+    display: none !important;
+  }
+  .bq-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: left;
+  }
+  .bq-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(249, 115, 22, 0.18);
+    border: 1px solid rgba(249, 115, 22, 0.55);
+    color: #F97316;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .bq-text {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.25;
+  }
+</style>
+<script>
+(function() {
+  function renderCompactQuickGuide() {
+    const modeTag = document.getElementById('guide-popup-mode-tag');
+    const closeBtn = document.getElementById('btn-close-guide-popup');
+    if (!modeTag || !closeBtn) return;
+
+    // Aplicar la guía rápida compacta tanto en Toma Individual como en Toma Equipo
+    document.body.classList.add('bio-guide-compact');
+
+    // Ocultar también el recuadro superior del lente si existe como hermano previo a las cajas de rol
+    const popupCard = closeBtn.parentElement;
+    if (popupCard) {
+      Array.from(popupCard.children).forEach(el => {
+        if (el.id !== 'guide-popup-mode-tag' &&
+            el.id !== 'guide-popup-title' &&
+            el.id !== 'bio-quick-cards' &&
+            el.id !== 'btn-close-guide-popup') {
+          el.style.display = 'none';
+        }
+      });
+    }
+
+    let container = document.getElementById('bio-quick-cards');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'bio-quick-cards';
+      container.innerHTML = `
+        <div class="bq-item">
+          <div class="bq-icon">✨</div>
+          <div class="bq-text">Limpia tu lente</div>
+        </div>
+        <div class="bq-item">
+          <div class="bq-icon">🚶</div>
+          <div class="bq-text">Solo el fotógrafo cambia de posición</div>
+        </div>
+        <div class="bq-item">
+          <div class="bq-icon">☀️</div>
+          <div class="bq-text">Buena iluminación</div>
+        </div>
+        <div class="bq-item">
+          <div class="bq-icon">😄</div>
+          <div class="bq-text">Sonreír</div>
+        </div>
+      `;
+      closeBtn.parentElement.insertBefore(container, closeBtn);
+    }
+  }
+
+  window.addEventListener('load', () => {
+    renderCompactQuickGuide();
+    const modeTag = document.getElementById('guide-popup-mode-tag');
+    if (modeTag) {
+      new MutationObserver(renderCompactQuickGuide)
+        .observe(modeTag, { childList: true, subtree: true, characterData: true });
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
