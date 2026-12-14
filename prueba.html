@@ -3109,10 +3109,8 @@
     const closeBtn = document.getElementById('btn-close-guide-popup');
     if (!modeTag || !closeBtn) return;
 
-    const isInd = modeTag.textContent.toLowerCase().includes('individual');
-    document.body.classList.toggle('bio-guide-compact', isInd);
-
-    if (!isInd) return;
+    // Aplicar la guía rápida compacta tanto en Toma Individual como en Toma Equipo
+    document.body.classList.add('bio-guide-compact');
 
     // Ocultar también el recuadro superior del lente si existe como hermano previo a las cajas de rol
     const popupCard = closeBtn.parentElement;
