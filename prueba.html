@@ -3055,5 +3055,40 @@
 })();
 </script>
 
+
+<script>
+(function() {
+  function updateQuickGuideForIndividual() {
+    const modeTag = document.getElementById('guide-popup-mode-tag');
+    const photoText = document.getElementById('role-photographer-text');
+    const subjectText = document.getElementById('role-subject-text');
+    if (!modeTag || !photoText) return;
+
+    const isInd = modeTag.textContent.toLowerCase().includes('individual');
+    if (!isInd) return;
+
+    photoText.innerHTML =
+      '<strong>3 puntos clave antes de disparar:</strong><br>' +
+      '1. <strong>Limpia el lente</strong> de tu cámara.<br>' +
+      '2. <strong>Sonríe y mira a la cámara</strong> (busca buena luz de frente).<br>' +
+      '3. <strong>Puedes cambiar de pose, sin cambiarte de lugar</strong> entre la toma 1 y la 2.';
+
+    if (subjectText) {
+      subjectText.innerHTML =
+        'Mantente en tu punto: solo <strong>sonríe, mira al lente</strong> y cambia de actitud o pose para la segunda foto mientras el fotógrafo retrocede siguiendo la barra verde.';
+    }
+  }
+
+  window.addEventListener('load', () => {
+    updateQuickGuideForIndividual();
+    const modeTag = document.getElementById('guide-popup-mode-tag');
+    if (modeTag) {
+      new MutationObserver(updateQuickGuideForIndividual)
+        .observe(modeTag, { childList: true, subtree: true, characterData: true });
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
