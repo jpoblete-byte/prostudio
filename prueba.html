@@ -1294,84 +1294,144 @@
   </style>
 
 <style>
-  #biometric-guide-wrap {
+  /* 1. Ocultar plantilla SVG original e instrucción duplicada en Toma Individual */
+  body.bio-ind-active #overlay-layer,
+  body.bio-ind-active #video-step-instruction {
+    display: none !important;
+  }
+
+  #bio-stage-overlay {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: 18;
+    z-index: 20;
     display: none;
-    align-items: center;
-    justify-content: center;
   }
-  #biometric-guide-wrap.active {
-    display: flex;
+  body.bio-ind-active #bio-stage-overlay {
+    display: block;
   }
-  #biometric-oval {
+
+  /* 2. Óvalo único inteligente */
+  #bio-oval {
     position: absolute;
-    top: 43%;
+    top: 41%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 56%;
+    width: 50%;
     aspect-ratio: 3 / 4;
     border-radius: 50%;
     border: 3.5px dashed #EF4444;
-    box-shadow: 0 0 0 9999px rgba(5, 11, 20, 0.38), 0 0 24px rgba(239, 68, 68, 0.45);
-    transition: width 0.35s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    box-shadow: 0 0 0 9999px rgba(5, 11, 20, 0.36), 0 0 22px rgba(239, 68, 68, 0.45);
+    transition: width 0.35s ease, top 0.35s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
-  #biometric-oval.step-far {
-    width: 35%;
-    top: 42%;
+  #bio-oval.step-far {
+    width: 32%;
+    top: 40%;
   }
-  #biometric-oval.state-warn {
+  #bio-oval.state-warn {
     border-color: #F59E0B;
-    box-shadow: 0 0 0 9999px rgba(5, 11, 20, 0.34), 0 0 24px rgba(245, 158, 11, 0.45);
+    box-shadow: 0 0 0 9999px rgba(5, 11, 20, 0.32), 0 0 22px rgba(245, 158, 11, 0.45);
   }
-  #biometric-oval.state-ok {
+  #bio-oval.state-ok {
     border-style: solid;
     border-color: #10B981;
-    box-shadow: 0 0 0 9999px rgba(5, 11, 20, 0.24), 0 0 28px rgba(16, 185, 129, 0.65);
+    box-shadow: 0 0 0 9999px rgba(5, 11, 20, 0.22), 0 0 28px rgba(16, 185, 129, 0.7);
   }
-  #biometric-status-pill {
+
+  /* 3. Panel inferior limpio con instrucción única + barra continua Cerca <-> Lejos */
+  #bio-hud-panel {
     position: absolute;
-    top: 73%;
+    bottom: 108px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(9, 25, 47, 0.9);
-    border: 1.5px solid #EF4444;
-    color: #FFFFFF;
-    padding: 8px 16px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 700;
-    white-space: nowrap;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    width: 88%;
+    max-width: 340px;
+    background: rgba(9, 25, 47, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(239, 68, 68, 0.75);
+    border-radius: 16px;
+    padding: 10px 14px 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
     transition: border-color 0.25s ease, background 0.25s ease;
-    pointer-events: auto;
-    text-align: center;
   }
-  #biometric-status-pill.state-warn {
+  #bio-hud-panel.state-warn {
     border-color: #F59E0B;
-    color: #FDE68A;
   }
-  #biometric-status-pill.state-ok {
+  #bio-hud-panel.state-ok {
     border-color: #10B981;
     background: rgba(6, 78, 59, 0.92);
-    color: #ECFDF5;
   }
-  #btn-bypass-biometric {
-    display: block;
-    margin: 4px auto 0;
-    background: none;
-    border: none;
+
+  #bio-msg {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-bottom: 8px;
+    line-height: 1.25;
+  }
+  #bio-hud-panel.state-warn #bio-msg { color: #FDE68A; }
+  #bio-hud-panel.state-ok #bio-msg { color: #ECFDF5; }
+
+  .bio-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
     color: #94A3B8;
-    font-size: 10.5px;
-    text-decoration: underline;
-    cursor: pointer;
+    margin-bottom: 5px;
+    text-transform: uppercase;
   }
-  #btn-shutter.biometric-locked {
-    opacity: 0.32 !important;
-    filter: grayscale(0.8);
-    cursor: not-allowed !important;
+  .bio-bar-labels span.active-goal {
+    color: #34D399;
+  }
+
+  .bio-track {
+    position: relative;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+  }
+  #bio-zone {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.38);
+    border: 1.5px solid #10B981;
+    transition: left 0.35s ease, width 0.35s ease;
+    /* Meta Toma 1: Cerca (izquierda) */
+    left: 6%;
+    width: 30%;
+  }
+  #bio-zone.step-far {
+    /* Meta Toma 2: Lejos (derecha) */
+    left: 64%;
+    width: 30%;
+  }
+
+  #bio-cursor {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #EF4444;
+    border: 2.5px solid #FFFFFF;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+    transition: left 0.1s ease-out, background 0.2s ease, opacity 0.2s ease;
+  }
+  #bio-cursor.warn { background: #F59E0B; }
+  #bio-cursor.ok { background: #10B981; }
+  #bio-cursor.hidden { opacity: 0.2; }
+
+  #btn-shutter.bio-locked {
+    opacity: 0.3 !important;
+    filter: grayscale(0.85);
+    pointer-events: none !important;
   }
 </style>
 
@@ -1488,11 +1548,18 @@
       <canvas id="sim-canvas"></canvas>
       <div id="overlay-layer"></div>
 
-      <div id="biometric-guide-wrap" aria-hidden="true">
-        <div id="biometric-oval"></div>
-        <div id="biometric-status-pill">
-          <div id="biometric-status-text">Iniciando detector facial...</div>
-          <button type="button" id="btn-bypass-biometric">Omitir validación</button>
+      <div id="bio-stage-overlay" aria-hidden="true">
+        <div id="bio-oval"></div>
+        <div id="bio-hud-panel">
+          <div id="bio-msg">Ubica tu rostro dentro del óvalo</div>
+          <div class="bio-bar-labels">
+            <span id="bio-lbl-near" class="active-goal">◄ Cerca (Toma 1)</span>
+            <span id="bio-lbl-far">Lejos (Toma 2) ►</span>
+          </div>
+          <div class="bio-track">
+            <div id="bio-zone"></div>
+            <div id="bio-cursor" class="hidden"></div>
+          </div>
         </div>
       </div>
 
@@ -2691,183 +2758,176 @@
 <script>
 (function() {
   const videoEl = document.getElementById('camera-feed');
-  const stageEl = document.getElementById('stage-9-16');
-  const guideWrap = document.getElementById('biometric-guide-wrap');
-  const ovalEl = document.getElementById('biometric-oval');
-  const statusPill = document.getElementById('biometric-status-pill');
-  const statusText = document.getElementById('biometric-status-text');
+  const ovalEl = document.getElementById('bio-oval');
+  const panelEl = document.getElementById('bio-hud-panel');
+  const msgEl = document.getElementById('bio-msg');
+  const zoneEl = document.getElementById('bio-zone');
+  const cursorEl = document.getElementById('bio-cursor');
+  const lblNear = document.getElementById('bio-lbl-near');
+  const lblFar = document.getElementById('bio-lbl-far');
   const shutterBtn = document.getElementById('btn-shutter');
-  const bypassBtn = document.getElementById('btn-bypass-biometric');
 
-  if (!videoEl || !stageEl || !guideWrap || !shutterBtn) return;
+  if (!videoEl || !ovalEl || !shutterBtn) return;
 
-  let isIndividualMode = false;
-  let bypassValidation = false;
-  let faceDetector = null;
-  let detectorReady = false;
+  let isIndividual = false;
+  let detector = null;
+  let ready = false;
   let busy = false;
 
-  // Interceptar startCaptureMode para saber si estamos en Toma Individual
-  const origStartCaptureMode = window.startCaptureMode;
-  if (typeof origStartCaptureMode === 'function') {
+  const origStart = window.startCaptureMode;
+  if (typeof origStart === 'function') {
     window.startCaptureMode = function(mode) {
-      isIndividualMode = (mode === 'individual');
-      bypassValidation = false;
-      updateGuideVisibility();
-      return origStartCaptureMode.apply(this, arguments);
+      isIndividual = (mode === 'individual');
+      syncVisibility();
+      return origStart.apply(this, arguments);
     };
   }
 
-  // Respaldo observando la etiqueta de modo en el DOM
   const modeTag = document.getElementById('guide-popup-mode-tag');
   if (modeTag) {
     new MutationObserver(() => {
-      isIndividualMode = modeTag.textContent.toLowerCase().includes('individual');
-      updateGuideVisibility();
+      isIndividual = modeTag.textContent.toLowerCase().includes('individual');
+      syncVisibility();
     }).observe(modeTag, { childList: true, subtree: true, characterData: true });
   }
 
-  function isFarStep() {
-    const pill1 = document.getElementById('video-pill-1');
-    const shutterLabel = document.getElementById('shutter-inner-label');
-    return (pill1 && pill1.classList.contains('current')) ||
-           (shutterLabel && shutterLabel.textContent.trim().startsWith('2'));
+  function isStep2() {
+    const p1 = document.getElementById('video-pill-1');
+    const lbl = document.getElementById('shutter-inner-label');
+    return (p1 && p1.classList.contains('current')) || (lbl && lbl.textContent.trim().startsWith('2'));
   }
 
-  function setShutterLocked(locked) {
-    if (bypassValidation || !isIndividualMode) {
+  function setLocked(locked) {
+    if (!isIndividual) {
       shutterBtn.disabled = false;
-      shutterBtn.classList.remove('biometric-locked');
+      shutterBtn.classList.remove('bio-locked');
       return;
     }
     shutterBtn.disabled = locked;
-    shutterBtn.classList.toggle('biometric-locked', locked);
+    shutterBtn.classList.toggle('bio-locked', locked);
   }
 
-  function setStatus(state, msg) {
+  function updateUI(state, text, faceWidth) {
+    const far = isStep2();
+    ovalEl.classList.toggle('step-far', far);
+    zoneEl.classList.toggle('step-far', far);
+    lblNear.classList.toggle('active-goal', !far);
+    lblFar.classList.toggle('active-goal', far);
+
     ovalEl.classList.remove('state-warn', 'state-ok');
-    statusPill.classList.remove('state-warn', 'state-ok');
+    panelEl.classList.remove('state-warn', 'state-ok');
+    cursorEl.classList.remove('hidden', 'warn', 'ok');
+
     if (state === 'ok') {
       ovalEl.classList.add('state-ok');
-      statusPill.classList.add('state-ok');
-      setShutterLocked(false);
+      panelEl.classList.add('state-ok');
+      cursorEl.classList.add('ok');
+      setLocked(false);
     } else if (state === 'warn') {
       ovalEl.classList.add('state-warn');
-      statusPill.classList.add('state-warn');
-      setShutterLocked(true);
+      panelEl.classList.add('state-warn');
+      cursorEl.classList.add('warn');
+      setLocked(true);
     } else {
-      setShutterLocked(true);
+      setLocked(true);
     }
-    statusText.textContent = msg;
-  }
 
-  function updateGuideVisibility() {
-    const appVisible = document.getElementById('app') && getComputedStyle(document.getElementById('app')).display !== 'none';
-    const show = isIndividualMode && appVisible && !bypassValidation;
-    guideWrap.classList.toggle('active', show);
-    if (!show) {
-      setShutterLocked(false);
+    msgEl.textContent = text;
+
+    if (faceWidth === null) {
+      cursorEl.classList.add('hidden');
     } else {
-      ovalEl.classList.toggle('step-far', isFarStep());
-      setShutterLocked(true);
+      // Mapeo continuo: rostro grande (0.38 = cerca) -> 8% izq | rostro chico (0.10 = lejos) -> 92% der
+      const clamped = Math.max(0.09, Math.min(0.40, faceWidth));
+      const pct = ((0.40 - clamped) / (0.40 - 0.09)) * 84 + 8;
+      cursorEl.style.left = pct.toFixed(1) + '%';
     }
   }
 
-  if (bypassBtn) {
-    bypassBtn.addEventListener('click', () => {
-      bypassValidation = true;
-      updateGuideVisibility();
-    });
+  function syncVisibility() {
+    const appEl = document.getElementById('app');
+    const visible = isIndividual && appEl && getComputedStyle(appEl).display !== 'none';
+    document.body.classList.toggle('bio-ind-active', visible);
+    if (!visible) {
+      setLocked(false);
+    } else {
+      setLocked(true);
+    }
   }
 
-  // Bloqueo preventivo extra si alguien intenta hacer clic con teclado/touch mientras está bloqueado
   shutterBtn.addEventListener('click', (e) => {
-    if (isIndividualMode && !bypassValidation && shutterBtn.classList.contains('biometric-locked')) {
+    if (isIndividual && shutterBtn.classList.contains('bio-locked')) {
       e.stopImmediatePropagation();
       e.preventDefault();
     }
   }, true);
 
-  function initFaceDetector() {
-    if (typeof FaceDetection === 'undefined') {
-      // Si no hay conexión al CDN de MediaPipe, liberar el botón para no bloquear la app
-      setStatus('ok', 'Modo cámara estándar');
-      setShutterLocked(false);
-      return;
-    }
-    faceDetector = new FaceDetection({
+  function initDetector() {
+    if (typeof FaceDetection === 'undefined') return;
+    detector = new FaceDetection({
       locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`
     });
-    faceDetector.setOptions({
-      model: 'short',
-      minDetectionConfidence: 0.65
-    });
-    faceDetector.onResults((results) => {
+    detector.setOptions({ model: 'short', minDetectionConfidence: 0.65 });
+    detector.onResults((res) => {
       busy = false;
-      if (!isIndividualMode || bypassValidation) return;
+      if (!isIndividual) return;
 
-      const far = isFarStep();
-      ovalEl.classList.toggle('step-far', far);
+      const far = isStep2();
+      const dets = (res && res.detections) ? res.detections : [];
 
-      const detections = (results && results.detections) ? results.detections : [];
-      if (detections.length === 0) {
-        setStatus('error', 'Ubica tu rostro dentro del óvalo');
+      if (dets.length === 0) {
+        updateUI('error', 'Ubica tu rostro dentro del óvalo', null);
         return;
       }
-      if (detections.length > 1) {
-        setStatus('warn', 'Solo debe aparecer 1 persona en toma individual');
+      if (dets.length > 1) {
+        updateUI('warn', 'Solo 1 persona en Toma Individual', dets[0].boundingBox.width);
         return;
       }
 
-      const box = detections[0].boundingBox;
-      // Coordenadas normalizadas (0..1)
-      const cx = box.xCenter;
-      const cy = box.yCenter;
-      const faceWidth = box.width;
+      const b = dets[0].boundingBox;
+      const w = b.width;
+      const cx = b.xCenter;
+      const cy = b.yCenter;
 
-      // Rango ideal de distancia según Toma 1 (Cerca) vs Toma 2 (Lejos)
-      const minW = far ? 0.11 : 0.22;
-      const maxW = far ? 0.22 : 0.39;
-      const targetCy = far ? 0.41 : 0.43;
+      // Rangos calibrados para coincidir con la zona verde de la barra en Toma 1 y Toma 2
+      const minW = far ? 0.11 : 0.25;
+      const maxW = far ? 0.20 : 0.37;
+      const targetCy = far ? 0.40 : 0.41;
 
-      if (faceWidth < minW) {
-        setStatus('warn', far ? 'Estás muy lejos · Acércate 1 paso' : 'Muy lejos · Acércate al óvalo');
+      if (w < minW) {
+        updateUI('warn', far ? 'Muy lejos · Acércate un paso ◄' : 'Muy lejos · Acércate más ◄', w);
         return;
       }
-      if (faceWidth > maxW) {
-        setStatus('warn', far ? 'Muy cerca · Retrocede 2 pasos más' : 'Muy cerca · Aléjate un poco');
+      if (w > maxW) {
+        updateUI('warn', far ? 'Retrocede hasta la zona verde ►' : 'Muy cerca · Aléjate un poco ►', w);
         return;
       }
       if (Math.abs(cx - 0.5) > 0.11) {
-        setStatus('warn', 'Centra tu rostro horizontalmente');
+        updateUI('warn', 'Centra tu rostro dentro del óvalo', w);
         return;
       }
       if (Math.abs(cy - targetCy) > 0.13) {
-        setStatus('warn', cy < targetCy ? 'Baja un poco la cámara' : 'Sube un poco la cámara');
+        updateUI('warn', cy < targetCy ? 'Baja un poco la cámara' : 'Sube un poco la cámara', w);
         return;
       }
 
-      setStatus('ok', far ? '¡Plano lejano perfecto! Dispara 2/2' : '¡Encuadre perfecto! Dispara 1/2');
+      updateUI('ok', far ? '¡Distancia lejana perfecta! Dispara 2/2' : '¡Distancia perfecta! Dispara 1/2', w);
     });
-    detectorReady = true;
+    ready = true;
   }
 
-  async function processLoop() {
-    updateGuideVisibility();
-    if (detectorReady && isIndividualMode && !bypassValidation && videoEl.readyState >= 2 && !videoEl.paused && !busy) {
+  async function loop() {
+    syncVisibility();
+    if (ready && isIndividual && videoEl.readyState >= 2 && !videoEl.paused && !busy) {
       busy = true;
-      try {
-        await faceDetector.send({ image: videoEl });
-      } catch (err) {
-        busy = false;
-      }
+      try { await detector.send({ image: videoEl }); } catch (_) { busy = false; }
     }
-    requestAnimationFrame(processLoop);
+    requestAnimationFrame(loop);
   }
 
   window.addEventListener('load', () => {
-    initFaceDetector();
-    requestAnimationFrame(processLoop);
+    initDetector();
+    requestAnimationFrame(loop);
   });
 })();
 </script>
