@@ -1292,6 +1292,89 @@
     .upload-done-actions.open { display: flex; }
 
   </style>
+
+<style>
+  #biometric-guide-wrap {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 18;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  #biometric-guide-wrap.active {
+    display: flex;
+  }
+  #biometric-oval {
+    position: absolute;
+    top: 43%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 56%;
+    aspect-ratio: 3 / 4;
+    border-radius: 50%;
+    border: 3.5px dashed #EF4444;
+    box-shadow: 0 0 0 9999px rgba(5, 11, 20, 0.38), 0 0 24px rgba(239, 68, 68, 0.45);
+    transition: width 0.35s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  #biometric-oval.step-far {
+    width: 35%;
+    top: 42%;
+  }
+  #biometric-oval.state-warn {
+    border-color: #F59E0B;
+    box-shadow: 0 0 0 9999px rgba(5, 11, 20, 0.34), 0 0 24px rgba(245, 158, 11, 0.45);
+  }
+  #biometric-oval.state-ok {
+    border-style: solid;
+    border-color: #10B981;
+    box-shadow: 0 0 0 9999px rgba(5, 11, 20, 0.24), 0 0 28px rgba(16, 185, 129, 0.65);
+  }
+  #biometric-status-pill {
+    position: absolute;
+    top: 73%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(9, 25, 47, 0.9);
+    border: 1.5px solid #EF4444;
+    color: #FFFFFF;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.25s ease, background 0.25s ease;
+    pointer-events: auto;
+    text-align: center;
+  }
+  #biometric-status-pill.state-warn {
+    border-color: #F59E0B;
+    color: #FDE68A;
+  }
+  #biometric-status-pill.state-ok {
+    border-color: #10B981;
+    background: rgba(6, 78, 59, 0.92);
+    color: #ECFDF5;
+  }
+  #btn-bypass-biometric {
+    display: block;
+    margin: 4px auto 0;
+    background: none;
+    border: none;
+    color: #94A3B8;
+    font-size: 10.5px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  #btn-shutter.biometric-locked {
+    opacity: 0.32 !important;
+    filter: grayscale(0.8);
+    cursor: not-allowed !important;
+  }
+</style>
+
 </head>
 <body>
 
@@ -1404,6 +1487,15 @@
       <video id="camera-feed" autoplay playsinline muted></video>
       <canvas id="sim-canvas"></canvas>
       <div id="overlay-layer"></div>
+
+      <div id="biometric-guide-wrap" aria-hidden="true">
+        <div id="biometric-oval"></div>
+        <div id="biometric-status-pill">
+          <div id="biometric-status-text">Iniciando detector facial...</div>
+          <button type="button" id="btn-bypass-biometric">Omitir validación</button>
+        </div>
+      </div>
+
 
       <div class="top-hud">
         <button class="btn-back-pill" id="btn-back-campaigns" aria-label="Volver al menú principal">
@@ -2594,5 +2686,191 @@
     }, { passive: true });
 
   </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js" crossorigin="anonymous"></script>
+<script>
+(function() {
+  const videoEl = document.getElementById('camera-feed');
+  const stageEl = document.getElementById('stage-9-16');
+  const guideWrap = document.getElementById('biometric-guide-wrap');
+  const ovalEl = document.getElementById('biometric-oval');
+  const statusPill = document.getElementById('biometric-status-pill');
+  const statusText = document.getElementById('biometric-status-text');
+  const shutterBtn = document.getElementById('btn-shutter');
+  const bypassBtn = document.getElementById('btn-bypass-biometric');
+
+  if (!videoEl || !stageEl || !guideWrap || !shutterBtn) return;
+
+  let isIndividualMode = false;
+  let bypassValidation = false;
+  let faceDetector = null;
+  let detectorReady = false;
+  let busy = false;
+
+  // Interceptar startCaptureMode para saber si estamos en Toma Individual
+  const origStartCaptureMode = window.startCaptureMode;
+  if (typeof origStartCaptureMode === 'function') {
+    window.startCaptureMode = function(mode) {
+      isIndividualMode = (mode === 'individual');
+      bypassValidation = false;
+      updateGuideVisibility();
+      return origStartCaptureMode.apply(this, arguments);
+    };
+  }
+
+  // Respaldo observando la etiqueta de modo en el DOM
+  const modeTag = document.getElementById('guide-popup-mode-tag');
+  if (modeTag) {
+    new MutationObserver(() => {
+      isIndividualMode = modeTag.textContent.toLowerCase().includes('individual');
+      updateGuideVisibility();
+    }).observe(modeTag, { childList: true, subtree: true, characterData: true });
+  }
+
+  function isFarStep() {
+    const pill1 = document.getElementById('video-pill-1');
+    const shutterLabel = document.getElementById('shutter-inner-label');
+    return (pill1 && pill1.classList.contains('current')) ||
+           (shutterLabel && shutterLabel.textContent.trim().startsWith('2'));
+  }
+
+  function setShutterLocked(locked) {
+    if (bypassValidation || !isIndividualMode) {
+      shutterBtn.disabled = false;
+      shutterBtn.classList.remove('biometric-locked');
+      return;
+    }
+    shutterBtn.disabled = locked;
+    shutterBtn.classList.toggle('biometric-locked', locked);
+  }
+
+  function setStatus(state, msg) {
+    ovalEl.classList.remove('state-warn', 'state-ok');
+    statusPill.classList.remove('state-warn', 'state-ok');
+    if (state === 'ok') {
+      ovalEl.classList.add('state-ok');
+      statusPill.classList.add('state-ok');
+      setShutterLocked(false);
+    } else if (state === 'warn') {
+      ovalEl.classList.add('state-warn');
+      statusPill.classList.add('state-warn');
+      setShutterLocked(true);
+    } else {
+      setShutterLocked(true);
+    }
+    statusText.textContent = msg;
+  }
+
+  function updateGuideVisibility() {
+    const appVisible = document.getElementById('app') && getComputedStyle(document.getElementById('app')).display !== 'none';
+    const show = isIndividualMode && appVisible && !bypassValidation;
+    guideWrap.classList.toggle('active', show);
+    if (!show) {
+      setShutterLocked(false);
+    } else {
+      ovalEl.classList.toggle('step-far', isFarStep());
+      setShutterLocked(true);
+    }
+  }
+
+  if (bypassBtn) {
+    bypassBtn.addEventListener('click', () => {
+      bypassValidation = true;
+      updateGuideVisibility();
+    });
+  }
+
+  // Bloqueo preventivo extra si alguien intenta hacer clic con teclado/touch mientras está bloqueado
+  shutterBtn.addEventListener('click', (e) => {
+    if (isIndividualMode && !bypassValidation && shutterBtn.classList.contains('biometric-locked')) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+    }
+  }, true);
+
+  function initFaceDetector() {
+    if (typeof FaceDetection === 'undefined') {
+      // Si no hay conexión al CDN de MediaPipe, liberar el botón para no bloquear la app
+      setStatus('ok', 'Modo cámara estándar');
+      setShutterLocked(false);
+      return;
+    }
+    faceDetector = new FaceDetection({
+      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`
+    });
+    faceDetector.setOptions({
+      model: 'short',
+      minDetectionConfidence: 0.65
+    });
+    faceDetector.onResults((results) => {
+      busy = false;
+      if (!isIndividualMode || bypassValidation) return;
+
+      const far = isFarStep();
+      ovalEl.classList.toggle('step-far', far);
+
+      const detections = (results && results.detections) ? results.detections : [];
+      if (detections.length === 0) {
+        setStatus('error', 'Ubica tu rostro dentro del óvalo');
+        return;
+      }
+      if (detections.length > 1) {
+        setStatus('warn', 'Solo debe aparecer 1 persona en toma individual');
+        return;
+      }
+
+      const box = detections[0].boundingBox;
+      // Coordenadas normalizadas (0..1)
+      const cx = box.xCenter;
+      const cy = box.yCenter;
+      const faceWidth = box.width;
+
+      // Rango ideal de distancia según Toma 1 (Cerca) vs Toma 2 (Lejos)
+      const minW = far ? 0.11 : 0.22;
+      const maxW = far ? 0.22 : 0.39;
+      const targetCy = far ? 0.41 : 0.43;
+
+      if (faceWidth < minW) {
+        setStatus('warn', far ? 'Estás muy lejos · Acércate 1 paso' : 'Muy lejos · Acércate al óvalo');
+        return;
+      }
+      if (faceWidth > maxW) {
+        setStatus('warn', far ? 'Muy cerca · Retrocede 2 pasos más' : 'Muy cerca · Aléjate un poco');
+        return;
+      }
+      if (Math.abs(cx - 0.5) > 0.11) {
+        setStatus('warn', 'Centra tu rostro horizontalmente');
+        return;
+      }
+      if (Math.abs(cy - targetCy) > 0.13) {
+        setStatus('warn', cy < targetCy ? 'Baja un poco la cámara' : 'Sube un poco la cámara');
+        return;
+      }
+
+      setStatus('ok', far ? '¡Plano lejano perfecto! Dispara 2/2' : '¡Encuadre perfecto! Dispara 1/2');
+    });
+    detectorReady = true;
+  }
+
+  async function processLoop() {
+    updateGuideVisibility();
+    if (detectorReady && isIndividualMode && !bypassValidation && videoEl.readyState >= 2 && !videoEl.paused && !busy) {
+      busy = true;
+      try {
+        await faceDetector.send({ image: videoEl });
+      } catch (err) {
+        busy = false;
+      }
+    }
+    requestAnimationFrame(processLoop);
+  }
+
+  window.addEventListener('load', () => {
+    initFaceDetector();
+    requestAnimationFrame(processLoop);
+  });
+})();
+</script>
+
 </body>
 </html>
