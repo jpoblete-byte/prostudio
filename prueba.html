@@ -1447,6 +1447,64 @@
   }
 </style>
 
+
+<style>
+  /* Indicador visual de continuidad de texto en Voz en Off (.script-text-box) */
+  .script-text-box {
+    position: relative !important;
+    padding-bottom: 28px !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(249, 115, 22, 0.85) rgba(255, 255, 255, 0.12);
+  }
+  .script-text-box::-webkit-scrollbar {
+    width: 5px;
+    display: block !important;
+  }
+  .script-text-box::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+  }
+  .script-text-box::-webkit-scrollbar-thumb {
+    background: rgba(249, 115, 22, 0.85);
+    border-radius: 999px;
+  }
+
+  /* Máscara de degradado inferior cuando hay más texto debajo */
+  .script-text-box.has-more {
+    -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
+  }
+
+  /* Píldora flotante "Desliza para leer más" */
+  #voice-scroll-hint {
+    position: sticky;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    width: fit-content;
+    margin: 8px auto 0;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: rgba(249, 115, 22, 0.92);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    animation: voiceHintBounce 1.6s infinite ease-in-out;
+    z-index: 5;
+  }
+  #voice-scroll-hint.visible {
+    display: block;
+  }
+  @keyframes voiceHintBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(3px); }
+  }
+</style>
+
 </head>
 <body>
 
@@ -2946,6 +3004,54 @@
     initDetector();
     requestAnimationFrame(loop);
   });
+})();
+</script>
+
+
+<script>
+(function() {
+  function setupVoiceScrollHint() {
+    const box = document.querySelector('.script-text-box');
+    if (!box) return;
+
+    let hint = document.getElementById('voice-scroll-hint');
+    if (!hint) {
+      hint = document.createElement('div');
+      hint.id = 'voice-scroll-hint';
+      hint.textContent = '↓ Desliza para leer más';
+      box.appendChild(hint);
+    }
+
+    function checkOverflow() {
+      const remaining = box.scrollHeight - box.clientHeight - box.scrollTop;
+      const hasMore = box.scrollHeight > (box.clientHeight + 14) && remaining > 16;
+      box.classList.toggle('has-more', hasMore);
+      hint.classList.toggle('visible', hasMore);
+    }
+
+    box.addEventListener('scroll', checkOverflow, { passive: true });
+    window.addEventListener('resize', checkOverflow);
+
+    // Detectar cambios de guion o apertura de pantalla Voz en Off
+    new MutationObserver(() => {
+      if (!document.getElementById('voice-scroll-hint')) {
+        box.appendChild(hint);
+      }
+      requestAnimationFrame(checkOverflow);
+    }).observe(box, { childList: true, subtree: true, characterData: true });
+
+    const voiceScreen = document.getElementById('voice-screen');
+    if (voiceScreen) {
+      new MutationObserver(() => {
+        box.scrollTop = 0;
+        setTimeout(checkOverflow, 60);
+      }).observe(voiceScreen, { attributes: true, attributeFilter: ['class', 'style'] });
+    }
+
+    setTimeout(checkOverflow, 150);
+  }
+
+  window.addEventListener('load', setupVoiceScrollHint);
 })();
 </script>
 
