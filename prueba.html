@@ -1294,7 +1294,6 @@
   </style>
 
 <style>
-  /* 1. Ocultar plantilla SVG original e instrucción duplicada en Toma Individual */
   body.bio-ind-active #overlay-layer,
   body.bio-ind-active #video-step-instruction {
     display: none !important;
@@ -1311,7 +1310,6 @@
     display: block;
   }
 
-  /* 2. Óvalo único inteligente ligeramente desplazado a la izquierda para dar aire a la barra derecha */
   #bio-oval {
     position: absolute;
     top: 44%;
@@ -1325,8 +1323,8 @@
     transition: width 0.35s ease, top 0.35s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
   #bio-oval.step-far {
-    width: 32%;
-    top: 43%;
+    width: 28%;
+    top: 42%;
   }
   #bio-oval.state-warn {
     border-color: #F59E0B;
@@ -1338,7 +1336,6 @@
     box-shadow: 0 0 0 9999px rgba(5, 11, 20, 0.22), 0 0 28px rgba(16, 185, 129, 0.7);
   }
 
-  /* 3. Mensaje superior compacto debajo de las píldoras de paso */
   #bio-top-msg {
     position: absolute;
     top: 96px;
@@ -1368,18 +1365,18 @@
     color: #ECFDF5;
   }
 
-  /* 4. Franja vertical lateral derecha (Arriba = Cerca | Abajo = Lejos) */
+  /* Franja vertical lateral derecha (Arriba = Cerca | Abajo = Lejos) */
   #bio-side-dock {
     position: absolute;
     right: 12px;
     top: 45%;
     transform: translateY(-50%);
-    width: 44px;
-    height: 230px;
+    width: 46px;
+    height: 240px;
     background: rgba(9, 25, 47, 0.88);
     backdrop-filter: blur(10px);
     border: 1.5px solid rgba(255, 255, 255, 0.18);
-    border-radius: 22px;
+    border-radius: 23px;
     padding: 10px 6px;
     display: flex;
     flex-direction: column;
@@ -1416,14 +1413,14 @@
     background: rgba(16, 185, 129, 0.38);
     border: 1.5px solid #10B981;
     transition: top 0.35s ease, height 0.35s ease;
-    /* Meta Toma 1: Cerca (parte superior de la franja) */
+    /* Meta Toma 1: Cerca (parte superior) */
     top: 6%;
-    height: 30%;
+    height: 28%;
   }
   #bio-v-zone.step-far {
-    /* Meta Toma 2: Lejos (parte inferior de la franja) */
-    top: 64%;
-    height: 30%;
+    /* Meta Toma 2: Lejos (parte inferior) */
+    top: 66%;
+    height: 28%;
   }
 
   #bio-v-cursor {
@@ -1437,11 +1434,11 @@
     background: #EF4444;
     border: 2.5px solid #FFFFFF;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
-    transition: top 0.1s ease-out, background 0.2s ease, opacity 0.2s ease;
+    transition: top 0.12s ease-out, background 0.2s ease, opacity 0.2s ease;
   }
   #bio-v-cursor.warn { background: #F59E0B; }
   #bio-v-cursor.ok { background: #10B981; }
-  #bio-v-cursor.hidden { opacity: 0.2; }
+  #bio-v-cursor.hidden { opacity: 0.25; }
 
   #btn-shutter.bio-locked {
     opacity: 0.3 !important;
@@ -2785,11 +2782,13 @@
   let detector = null;
   let ready = false;
   let busy = false;
+  let smoothW = null;
 
   const origStart = window.startCaptureMode;
   if (typeof origStart === 'function') {
     window.startCaptureMode = function(mode) {
       isIndividual = (mode === 'individual');
+      smoothW = null;
       syncVisibility();
       return origStart.apply(this, arguments);
     };
@@ -2848,10 +2847,14 @@
 
     if (faceWidth === null) {
       cursorEl.classList.add('hidden');
+      // Si pierde el rostro en paso 2 por alejarse demasiado, llevar el indicador al fondo
+      cursorEl.style.top = far ? '94%' : '50%';
     } else {
-      // Mapeo vertical continuo: rostro grande (0.38 = cerca) -> 8% arriba | rostro chico (0.10 = lejos) -> 92% abajo
-      const clamped = Math.max(0.09, Math.min(0.40, faceWidth));
-      const pct = ((0.40 - clamped) / (0.40 - 0.09)) * 84 + 8;
+      // Suavizado exponencial para evitar saltos del punto
+      smoothW = (smoothW === null) ? faceWidth : (smoothW * 0.65 + faceWidth * 0.35);
+      // Escala calibrada: w >= 0.34 (arriba 8%) hasta w <= 0.08 (abajo 92%)
+      const clamped = Math.max(0.08, Math.min(0.34, smoothW));
+      const pct = ((0.34 - clamped) / (0.34 - 0.08)) * 84 + 8;
       cursorEl.style.top = pct.toFixed(1) + '%';
     }
   }
@@ -2879,7 +2882,8 @@
     detector = new FaceDetection({
       locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`
     });
-    detector.setOptions({ model: 'short', minDetectionConfidence: 0.65 });
+    // Modelo FULL: detecta rostros tanto a corta distancia (selfie) como a 4-5 metros de distancia
+    detector.setOptions({ model: 'full', minDetectionConfidence: 0.45 });
     detector.onResults((res) => {
       busy = false;
       if (!isIndividual) return;
@@ -2888,7 +2892,7 @@
       const dets = (res && res.detections) ? res.detections : [];
 
       if (dets.length === 0) {
-        updateUI('error', 'Ubica tu rostro dentro del óvalo', null);
+        updateUI('error', far ? 'Aléjate o centra tu rostro en el óvalo' : 'Ubica tu rostro dentro del óvalo', null);
         return;
       }
       if (dets.length > 1) {
@@ -2901,9 +2905,11 @@
       const cx = b.xCenter;
       const cy = b.yCenter;
 
-      const minW = far ? 0.11 : 0.25;
-      const maxW = far ? 0.20 : 0.37;
-      const targetCy = far ? 0.43 : 0.44;
+      // Toma 1 (Cerca): ancho entre 0.23 y 0.36
+      // Toma 2 (Lejos): ancho entre 0.09 y 0.17 (coincide con la zona verde inferior 66%-94%)
+      const minW = far ? 0.09 : 0.23;
+      const maxW = far ? 0.17 : 0.36;
+      const targetCy = far ? 0.42 : 0.44;
 
       if (w < minW) {
         updateUI('warn', far ? 'Muy lejos · Acércate un paso ▲' : 'Muy lejos · Acércate más ▲', w);
@@ -2913,11 +2919,11 @@
         updateUI('warn', far ? 'Retrocede hasta la zona verde ▼' : 'Muy cerca · Aléjate un poco ▼', w);
         return;
       }
-      if (Math.abs(cx - 0.46) > 0.12) {
+      if (Math.abs(cx - 0.46) > 0.13) {
         updateUI('warn', 'Centra tu rostro dentro del óvalo', w);
         return;
       }
-      if (Math.abs(cy - targetCy) > 0.13) {
+      if (Math.abs(cy - targetCy) > 0.15) {
         updateUI('warn', cy < targetCy ? 'Baja un poco la cámara' : 'Sube un poco la cámara', w);
         return;
       }
