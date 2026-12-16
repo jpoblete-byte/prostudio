@@ -22,7 +22,7 @@
       min-height: 100vh;
       padding: 20px 16px 56px;
     }
-    .container { max-width: 1080px; margin: 0 auto; }
+    .container { max-width: 1120px; margin: 0 auto; }
     header {
       display: flex;
       flex-wrap: wrap;
@@ -83,7 +83,7 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
       gap: 20px;
     }
     .card {
@@ -101,10 +101,10 @@
       opacity: 0.4;
       pointer-events: none;
     }
-    /* Layout tipo grupo: Video grande a la izquierda + Foto 1 y Foto 2 apiladas a la derecha */
+    /* Layout grupo: Video 9:16 exacto a la izquierda + Foto 1 y Foto 2 a la derecha */
     .media-group {
       display: grid;
-      grid-template-columns: 1.55fr 1fr;
+      grid-template-columns: 1.65fr 1fr;
       gap: 10px;
       align-items: stretch;
     }
@@ -115,12 +115,48 @@
       background: #050B14;
       border-radius: 13px;
       overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+      background: #050B14;
     }
     .video-frame iframe {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       border: none;
+    }
+    .expand-play-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 4;
+      background: rgba(9, 25, 47, 0.82);
+      backdrop-filter: blur(6px);
+      color: #FFFFFF;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .expand-play-btn:hover {
+      background: var(--pro-orange);
+      border-color: var(--pro-orange);
     }
     .photos-col {
       display: flex;
@@ -143,6 +179,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center;
       display: block;
       cursor: pointer;
     }
@@ -201,7 +238,8 @@
       gap: 8px;
       margin-top: 2px;
     }
-    .card-actions a {
+    .card-actions a,
+    .card-actions button.btn-open {
       flex: 1;
       text-align: center;
       padding: 9px 10px;
@@ -209,9 +247,12 @@
       font-size: 12px;
       font-weight: 700;
       text-decoration: none;
+      border: none;
+      cursor: pointer;
     }
     .btn-dl { background: var(--pro-orange); color: #FFFFFF; }
-    .btn-open { background: rgba(255,255,255,0.1); color: #FFFFFF; }
+    .btn-open { background: rgba(255,255,255,0.12); color: #FFFFFF; }
+    .btn-open:hover { background: rgba(255,255,255,0.2); }
     .btn-trash {
       width: 38px;
       height: 36px;
@@ -238,16 +279,16 @@
       background: rgba(255,255,255,0.04);
       border-radius: 16px;
     }
-    /* Modal de confirmación de borrado */
+    /* Modales */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 11, 20, 0.85);
-      backdrop-filter: blur(6px);
+      background: rgba(5, 11, 20, 0.88);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       z-index: 99;
     }
     .modal-backdrop.open { display: flex; }
@@ -275,6 +316,79 @@
     }
     .btn-cancel { background: rgba(255,255,255,0.12); color: #FFFFFF; }
     .btn-confirm-del { background: var(--danger); color: #FFFFFF; }
+
+    /* Visor Lightbox 9:16 centrado en pantalla */
+    .lightbox-card {
+      width: 100%;
+      max-width: 400px;
+      background: #0B1E38;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+    }
+    .lightbox-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .lightbox-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #E2E8F0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lightbox-close {
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #FFFFFF;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .lightbox-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 74vh;
+      margin: 0 auto;
+      background: #050B14;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .lightbox-stage video,
+    .lightbox-stage iframe {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      border: none;
+      display: block;
+      background: #050B14;
+    }
+    .lightbox-footer {
+      display: flex;
+      gap: 8px;
+    }
+    .lightbox-footer a {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+    }
   </style>
 </head>
 <body>
@@ -293,10 +407,25 @@
     <div class="filters">
       <button class="filter-pill active" data-filter="all">Todos</button>
       <button class="filter-pill" data-filter="individual">Toma Individual</button>
-      <button class="filter-pill" data-filter="equipo3">Toma Equipo (3)</button>
+      <button class="filter-pill" data-filter="equipo3">Toma Equipo</button>
     </div>
 
     <div id="gallery-content" class="empty-state">Cargando videos y fotografías desde Google Drive...</div>
+  </div>
+
+  <!-- Modal visor centrado 9:16 -->
+  <div class="modal-backdrop" id="player-modal">
+    <div class="lightbox-card">
+      <div class="lightbox-header">
+        <span class="lightbox-title" id="player-modal-title">Vista previa</span>
+        <button type="button" class="lightbox-close" id="btn-close-player">Cerrar ✕</button>
+      </div>
+      <div class="lightbox-stage" id="player-stage"></div>
+      <div class="lightbox-footer">
+        <a class="btn-dl" id="player-dl-link" href="#" target="_blank" rel="noopener">Descargar MP4</a>
+        <a class="btn-open" id="player-drive-link" href="#" target="_blank" rel="noopener">Abrir en Drive</a>
+      </div>
+    </div>
   </div>
 
   <!-- Modal confirmación eliminar grupo -->
@@ -316,6 +445,12 @@
     const contentEl = document.getElementById('gallery-content');
     const deleteModal = document.getElementById('delete-modal');
     const deleteModalText = document.getElementById('delete-modal-text');
+    const playerModal = document.getElementById('player-modal');
+    const playerStage = document.getElementById('player-stage');
+    const playerTitle = document.getElementById('player-modal-title');
+    const playerDlLink = document.getElementById('player-dl-link');
+    const playerDriveLink = document.getElementById('player-drive-link');
+
     let allVideos = [];
     let currentFilter = 'all';
     let pendingDeleteGroup = null;
@@ -328,9 +463,13 @@
     }
 
     function getCategory(name) {
-      if (name.includes('equipo3')) return { key: 'equipo3', label: 'Equipo (3)' };
+      if (name.includes('equipo3')) return { key: 'equipo3', label: 'Equipo' };
       if (name.includes('individual')) return { key: 'individual', label: 'Individual' };
       return { key: 'otro', label: 'Clip IA' };
+    }
+
+    function getDirectStreamUrl(fileId) {
+      return `https://drive.google.com/uc?export=download&id=${fileId}`;
     }
 
     function renderPhotoSlot(photo, label) {
@@ -347,6 +486,54 @@
       `;
     }
 
+    // Si el stream directo falla (ej. archivo grande con advertencia de escaneo de Drive), cae limpio al iframe centrado
+    window.fallbackToIframe = function(videoEl, previewUrl) {
+      const parent = videoEl.parentElement;
+      if (!parent) return;
+      const iframe = document.createElement('iframe');
+      iframe.src = previewUrl;
+      iframe.allow = 'autoplay';
+      iframe.loading = 'lazy';
+      videoEl.remove();
+      parent.appendChild(iframe);
+    };
+
+    window.openPlayerModal = function(videoId) {
+      const v = allVideos.find(item => item.id === videoId);
+      if (!v) return;
+      const f1 = (v.photos && v.photos[0]) ? v.photos[0].thumbUrl : '';
+      playerTitle.textContent = v.name;
+      playerDlLink.href = v.downloadUrl;
+      playerDriveLink.href = v.previewUrl;
+
+      playerStage.innerHTML = `
+        <video
+          src="${getDirectStreamUrl(v.id)}"
+          poster="${f1}"
+          controls
+          autoplay
+          loop
+          playsinline
+          preload="auto"
+          onerror="fallbackToIframe(this, '${v.previewUrl}')"
+        ></video>
+      `;
+      playerModal.classList.add('open');
+    };
+
+    function closePlayerModal() {
+      playerModal.classList.remove('open');
+      playerStage.innerHTML = '';
+    }
+
+    document.getElementById('btn-close-player').addEventListener('click', closePlayerModal);
+    playerModal.addEventListener('click', (e) => {
+      if (e.target === playerModal) closePlayerModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && playerModal.classList.contains('open')) closePlayerModal();
+    });
+
     function renderVideos() {
       const filtered = allVideos.filter(v => currentFilter === 'all' || v.name.includes(currentFilter));
       if (!filtered.length) {
@@ -359,11 +546,22 @@
         const cat = getCategory(v.name);
         const f1 = (v.photos && v.photos[0]) ? v.photos[0] : null;
         const f2 = (v.photos && v.photos[1]) ? v.photos[1] : null;
+        const posterAttr = f1 ? `poster="${f1.thumbUrl}"` : '';
         return `
           <article class="card" id="card-${v.id}">
             <div class="media-group">
               <div class="video-frame">
-                <iframe src="${v.previewUrl}" allow="autoplay" loading="lazy"></iframe>
+                <button type="button" class="expand-play-btn" title="Ver centrado en grande" onclick="openPlayerModal('${v.id}')">⛶ Ampliar</button>
+                <video
+                  src="${getDirectStreamUrl(v.id)}"
+                  ${posterAttr}
+                  controls
+                  loop
+                  muted
+                  playsinline
+                  preload="metadata"
+                  onerror="fallbackToIframe(this, '${v.previewUrl}')"
+                ></video>
               </div>
               <div class="photos-col">
                 ${renderPhotoSlot(f1, 'Foto 1')}
@@ -378,7 +576,7 @@
               <div class="video-title">${v.name}</div>
               <div class="card-actions">
                 <a class="btn-dl" href="${v.downloadUrl}" target="_blank" rel="noopener">Descargar MP4</a>
-                <a class="btn-open" href="${v.previewUrl}" target="_blank" rel="noopener">Abrir</a>
+                <button type="button" class="btn-open" onclick="openPlayerModal('${v.id}')">Ver video</button>
                 <button type="button" class="btn-trash" title="Eliminar video y fotos de origen" onclick="askDeleteGroup('${v.id}')">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="3 6 5 6 21 6"></polyline>
